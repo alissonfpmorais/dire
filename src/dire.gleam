@@ -4,10 +4,13 @@ import gleam/result
 import lustre
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
+import modem
 import pages/error
 import pages/home
 import plinth/browser/document
 import plinth/browser/element as browser_element
+import route.{type Route}
+import shared.{type Flags, type Shared, Flags, Shared}
 
 pub fn main() -> Nil {
   let assert Ok(flags_str) =
@@ -18,7 +21,7 @@ pub fn main() -> Nil {
   let flags =
     flags_str
     |> json.parse(flags_decoder())
-    |> result.unwrap(ErrorFlags(page_flags: Nil))
+    |> result.unwrap(Flags)
 
   let app = lustre.application(init, update, view)
   let assert Ok(_) = lustre.start(app, "#app", flags)
@@ -26,108 +29,126 @@ pub fn main() -> Nil {
   Nil
 }
 
-pub type Flags {
-  HomeFlags(page_flags: home.Flags)
-  ErrorFlags(page_flags: Nil)
+type Model {
+  Model(shared: Shared, route: Route, page: Page)
 }
 
-pub type Model {
-  HomeModel(page_model: home.Model)
-  ErrorModel(page_model: error.Model)
+type Page {
+  HomePage(page_model: home.Model)
+  ErrorPage(page_model: error.Model)
 }
 
-pub type Msg {
+type Msg {
   HomeMsg(page_msg: home.Msg)
   ErrorMsg(page_msg: error.Msg)
+  CustNavigatedTo(route: Route)
 }
 
-pub fn flags_decoder() -> Decoder(Flags) {
-  use path_segments <- decode.field("path_segments", decode.list(decode.string))
-  use flags <- page_flags_decoder("page_flags", path_segments)
-  decode.success(flags)
-}
-
-fn page_flags_decoder(
-  field_name: String,
-  path_segments: List(String),
-  next: fn(Flags) -> Decoder(final),
-) -> Decoder(final) {
-  case path_segments {
-    [] -> {
-      use page_flags <- decode.field(field_name, home.flags_decoder())
-      next(HomeFlags(page_flags:))
-    }
-
-    _ -> next(ErrorFlags(page_flags: Nil))
-  }
+fn flags_decoder() -> Decoder(Flags) {
+  decode.success(Flags)
 }
 
 fn init(flags: Flags) -> #(Model, Effect(Msg)) {
-  case flags {
-    HomeFlags(page_flags) -> {
-      init_helper(page_flags, home.init, HomeModel, HomeMsg)
+  let shared = Shared(flags:)
+  let route = route.initial_route()
+  let #(page, page_effect) = init_route(shared, route)
+  let model = Model(shared:, route:, page:)
+  let route_effect =
+    modem.init(fn(uri) {
+      uri
+      |> route.to_route
+      |> CustNavigatedTo
+    })
+
+  let effect = effect.batch([page_effect, route_effect])
+
+  #(model, effect)
+}
+
+fn init_route(shared: Shared, route: Route) -> #(Page, Effect(Msg)) {
+  case route {
+    route.Home -> {
+      init_helper(shared, home.init, HomePage, HomeMsg)
     }
 
-    ErrorFlags(page_flags) -> {
-      init_helper(page_flags, error.init, ErrorModel, ErrorMsg)
+    route.NotFound -> {
+      init_helper(shared, error.init, ErrorPage, ErrorMsg)
     }
   }
 }
 
 fn init_helper(
-  page_flags: page_flags,
-  page_init: fn(page_flags) -> #(page_model, Effect(page_msg)),
-  model_constructor: fn(page_model) -> Model,
+  shared: Shared,
+  page_init: fn(Shared) -> #(page_model, Effect(page_msg)),
+  page_constructor: fn(page_model) -> Page,
   msg_constructor: fn(page_msg) -> Msg,
-) -> #(Model, Effect(Msg)) {
-  let #(page_model, page_effect) = page_init(page_flags)
-  let model = model_constructor(page_model)
-  let effect = effect.map(page_effect, msg_constructor)
+) -> #(Page, Effect(Msg)) {
+  let #(page_inner_model, page_inner_effect) = page_init(shared)
+  let page = page_constructor(page_inner_model)
+  let page_effect = effect.map(page_inner_effect, msg_constructor)
 
-  #(model, effect)
+  #(page, page_effect)
 }
 
 fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
-  case model, msg {
-    HomeModel(page_model:), HomeMsg(page_msg:) -> {
-      update_helper(page_model, page_msg, home.update, HomeModel, HomeMsg)
+  case model.route, model.page, msg {
+    _current_route, _page_model, CustNavigatedTo(route:) -> {
+      let #(page, page_effect) = init_route(model.shared, route)
+      let next_model = Model(..model, route:, page:)
+
+      #(next_model, page_effect)
     }
 
-    ErrorModel(page_model:), ErrorMsg(page_msg:) -> {
-      update_helper(page_model, page_msg, error.update, ErrorModel, ErrorMsg)
+    route.Home, HomePage(page_model:), HomeMsg(page_msg:) -> {
+      let #(page, page_effect) =
+        update_page_helper(page_model, page_msg, home.update, HomePage, HomeMsg)
+      let next_model = Model(..model, page:)
+
+      #(next_model, page_effect)
     }
 
-    _, _ -> {
-      let #(page_model, page_effect) = error.init(Nil)
-      let model = ErrorModel(page_model:)
-      let effect = effect.map(page_effect, ErrorMsg)
+    route.NotFound, ErrorPage(page_model:), ErrorMsg(page_msg:) -> {
+      let #(page, page_effect) =
+        update_page_helper(
+          page_model,
+          page_msg,
+          error.update,
+          ErrorPage,
+          ErrorMsg,
+        )
 
-      #(model, effect)
+      let next_model = Model(..model, page:)
+
+      #(next_model, page_effect)
+    }
+
+    _, _, _ -> {
+      #(model, effect.none())
     }
   }
 }
 
-fn update_helper(
+fn update_page_helper(
   page_model: page_model,
   page_msg: page_msg,
   page_update: fn(page_model, page_msg) -> #(page_model, Effect(page_msg)),
-  model_constructor: fn(page_model) -> Model,
+  page_constructor: fn(page_model) -> Page,
   msg_constructor: fn(page_msg) -> Msg,
-) -> #(Model, Effect(Msg)) {
-  let #(page_model, page_effect) = page_update(page_model, page_msg)
-  let model = model_constructor(page_model)
-  let effect = effect.map(page_effect, msg_constructor)
+) -> #(Page, Effect(Msg)) {
+  let #(page_inner_model, page_inner_effect) = page_update(page_model, page_msg)
+  let page_effect = effect.map(page_inner_effect, msg_constructor)
+  let page = page_constructor(page_inner_model)
 
-  #(model, effect)
+  #(page, page_effect)
 }
 
 fn view(model: Model) -> Element(Msg) {
-  case model {
-    HomeModel(page_model:) -> {
+  case model.page {
+    HomePage(page_model:) -> {
       view_helper(page_model, home.view, HomeMsg)
     }
 
-    ErrorModel(page_model:) -> {
+    ErrorPage(page_model:) -> {
       view_helper(page_model, error.view, ErrorMsg)
     }
   }

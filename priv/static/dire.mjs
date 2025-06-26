@@ -36,12 +36,12 @@ var List = class {
   // @internal
   countLength() {
     let current = this;
-    let length3 = 0;
+    let length4 = 0;
     while (current) {
       current = current.tail;
-      length3++;
+      length4++;
     }
-    return length3 - 1;
+    return length4 - 1;
   }
 };
 function prepend(element3, tail) {
@@ -156,11 +156,11 @@ var BitArray = class {
    * @param {number} index
    * @returns {number | undefined}
    */
-  byteAt(index5) {
-    if (index5 < 0 || index5 >= this.byteSize) {
+  byteAt(index4) {
+    if (index4 < 0 || index4 >= this.byteSize) {
       return void 0;
     }
-    return bitArrayByteAt(this.rawBuffer, this.bitOffset, index5);
+    return bitArrayByteAt(this.rawBuffer, this.bitOffset, index4);
   }
   /** @internal */
   equals(other) {
@@ -248,22 +248,22 @@ var BitArray = class {
     return this.rawBuffer.length;
   }
 };
-function bitArrayByteAt(buffer, bitOffset, index5) {
+function bitArrayByteAt(buffer, bitOffset, index4) {
   if (bitOffset === 0) {
-    return buffer[index5] ?? 0;
+    return buffer[index4] ?? 0;
   } else {
-    const a = buffer[index5] << bitOffset & 255;
-    const b = buffer[index5 + 1] >> 8 - bitOffset;
+    const a = buffer[index4] << bitOffset & 255;
+    const b = buffer[index4 + 1] >> 8 - bitOffset;
     return a | b;
   }
 }
 var isBitArrayDeprecationMessagePrinted = {};
-function bitArrayPrintDeprecationWarning(name, message) {
+function bitArrayPrintDeprecationWarning(name, message2) {
   if (isBitArrayDeprecationMessagePrinted[name]) {
     return;
   }
   console.warn(
-    `Deprecated BitArray.${name} property used in JavaScript FFI code. ${message}.`
+    `Deprecated BitArray.${name} property used in JavaScript FFI code. ${message2}.`
   );
   isBitArrayDeprecationMessagePrinted[name] = true;
 }
@@ -353,8 +353,8 @@ function structurallyCompatibleObjects(a, b) {
   if (nonstructural.some((c) => a instanceof c)) return false;
   return a.constructor === b.constructor;
 }
-function makeError(variant, file, module, line, fn, message, extra) {
-  let error = new globalThis.Error(message);
+function makeError(variant, file, module, line, fn, message2, extra) {
+  let error = new globalThis.Error(message2);
   error.gleam_error = variant;
   error.file = file;
   error.module = module;
@@ -1136,19 +1136,22 @@ function map(list4, fun) {
 function append_loop(loop$first, loop$second) {
   while (true) {
     let first = loop$first;
-    let second = loop$second;
+    let second2 = loop$second;
     if (first instanceof Empty) {
-      return second;
+      return second2;
     } else {
       let first$1 = first.head;
       let rest$1 = first.tail;
       loop$first = rest$1;
-      loop$second = prepend(first$1, second);
+      loop$second = prepend(first$1, second2);
     }
   }
 }
-function append(first, second) {
-  return append_loop(reverse(first), second);
+function append(first, second2) {
+  return append_loop(reverse(first), second2);
+}
+function prepend2(list4, item) {
+  return prepend(item, list4);
 }
 function fold(loop$list, loop$initial, loop$fun) {
   while (true) {
@@ -1169,7 +1172,7 @@ function fold(loop$list, loop$initial, loop$fun) {
 function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$prev, loop$acc) {
   while (true) {
     let list4 = loop$list;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     let growing = loop$growing;
     let direction = loop$direction;
     let prev = loop$prev;
@@ -1184,18 +1187,18 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
     } else {
       let new$1 = list4.head;
       let rest$1 = list4.tail;
-      let $ = compare4(prev, new$1);
+      let $ = compare5(prev, new$1);
       if (direction instanceof Ascending) {
         if ($ instanceof Lt) {
           loop$list = rest$1;
-          loop$compare = compare4;
+          loop$compare = compare5;
           loop$growing = growing$1;
           loop$direction = direction;
           loop$prev = new$1;
           loop$acc = acc;
         } else if ($ instanceof Eq) {
           loop$list = rest$1;
-          loop$compare = compare4;
+          loop$compare = compare5;
           loop$growing = growing$1;
           loop$direction = direction;
           loop$prev = new$1;
@@ -1214,7 +1217,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
             let next = rest$1.head;
             let rest$2 = rest$1.tail;
             let _block$1;
-            let $1 = compare4(new$1, next);
+            let $1 = compare5(new$1, next);
             if ($1 instanceof Lt) {
               _block$1 = new Ascending();
             } else if ($1 instanceof Eq) {
@@ -1224,7 +1227,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
             }
             let direction$1 = _block$1;
             loop$list = rest$2;
-            loop$compare = compare4;
+            loop$compare = compare5;
             loop$growing = toList([new$1]);
             loop$direction = direction$1;
             loop$prev = next;
@@ -1245,7 +1248,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
           let next = rest$1.head;
           let rest$2 = rest$1.tail;
           let _block$1;
-          let $1 = compare4(new$1, next);
+          let $1 = compare5(new$1, next);
           if ($1 instanceof Lt) {
             _block$1 = new Ascending();
           } else if ($1 instanceof Eq) {
@@ -1255,7 +1258,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
           }
           let direction$1 = _block$1;
           loop$list = rest$2;
-          loop$compare = compare4;
+          loop$compare = compare5;
           loop$growing = toList([new$1]);
           loop$direction = direction$1;
           loop$prev = next;
@@ -1275,7 +1278,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
           let next = rest$1.head;
           let rest$2 = rest$1.tail;
           let _block$1;
-          let $1 = compare4(new$1, next);
+          let $1 = compare5(new$1, next);
           if ($1 instanceof Lt) {
             _block$1 = new Ascending();
           } else if ($1 instanceof Eq) {
@@ -1285,7 +1288,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
           }
           let direction$1 = _block$1;
           loop$list = rest$2;
-          loop$compare = compare4;
+          loop$compare = compare5;
           loop$growing = toList([new$1]);
           loop$direction = direction$1;
           loop$prev = next;
@@ -1293,7 +1296,7 @@ function sequences(loop$list, loop$compare, loop$growing, loop$direction, loop$p
         }
       } else {
         loop$list = rest$1;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$growing = growing$1;
         loop$direction = direction;
         loop$prev = new$1;
@@ -1306,7 +1309,7 @@ function merge_ascendings(loop$list1, loop$list2, loop$compare, loop$acc) {
   while (true) {
     let list1 = loop$list1;
     let list22 = loop$list2;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     let acc = loop$acc;
     if (list1 instanceof Empty) {
       let list4 = list22;
@@ -1319,21 +1322,21 @@ function merge_ascendings(loop$list1, loop$list2, loop$compare, loop$acc) {
       let rest1 = list1.tail;
       let first2 = list22.head;
       let rest2 = list22.tail;
-      let $ = compare4(first1, first2);
+      let $ = compare5(first1, first2);
       if ($ instanceof Lt) {
         loop$list1 = rest1;
         loop$list2 = list22;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first1, acc);
       } else if ($ instanceof Eq) {
         loop$list1 = list1;
         loop$list2 = rest2;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first2, acc);
       } else {
         loop$list1 = list1;
         loop$list2 = rest2;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first2, acc);
       }
     }
@@ -1342,7 +1345,7 @@ function merge_ascendings(loop$list1, loop$list2, loop$compare, loop$acc) {
 function merge_ascending_pairs(loop$sequences, loop$compare, loop$acc) {
   while (true) {
     let sequences2 = loop$sequences;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     let acc = loop$acc;
     if (sequences2 instanceof Empty) {
       return reverse(acc);
@@ -1358,11 +1361,11 @@ function merge_ascending_pairs(loop$sequences, loop$compare, loop$acc) {
         let descending = merge_ascendings(
           ascending1,
           ascending2,
-          compare4,
+          compare5,
           toList([])
         );
         loop$sequences = rest$1;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(descending, acc);
       }
     }
@@ -1372,7 +1375,7 @@ function merge_descendings(loop$list1, loop$list2, loop$compare, loop$acc) {
   while (true) {
     let list1 = loop$list1;
     let list22 = loop$list2;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     let acc = loop$acc;
     if (list1 instanceof Empty) {
       let list4 = list22;
@@ -1385,21 +1388,21 @@ function merge_descendings(loop$list1, loop$list2, loop$compare, loop$acc) {
       let rest1 = list1.tail;
       let first2 = list22.head;
       let rest2 = list22.tail;
-      let $ = compare4(first1, first2);
+      let $ = compare5(first1, first2);
       if ($ instanceof Lt) {
         loop$list1 = list1;
         loop$list2 = rest2;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first2, acc);
       } else if ($ instanceof Eq) {
         loop$list1 = rest1;
         loop$list2 = list22;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first1, acc);
       } else {
         loop$list1 = rest1;
         loop$list2 = list22;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(first1, acc);
       }
     }
@@ -1408,7 +1411,7 @@ function merge_descendings(loop$list1, loop$list2, loop$compare, loop$acc) {
 function merge_descending_pairs(loop$sequences, loop$compare, loop$acc) {
   while (true) {
     let sequences2 = loop$sequences;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     let acc = loop$acc;
     if (sequences2 instanceof Empty) {
       return reverse(acc);
@@ -1424,11 +1427,11 @@ function merge_descending_pairs(loop$sequences, loop$compare, loop$acc) {
         let ascending = merge_descendings(
           descending1,
           descending2,
-          compare4,
+          compare5,
           toList([])
         );
         loop$sequences = rest$1;
-        loop$compare = compare4;
+        loop$compare = compare5;
         loop$acc = prepend(ascending, acc);
       }
     }
@@ -1438,7 +1441,7 @@ function merge_all(loop$sequences, loop$direction, loop$compare) {
   while (true) {
     let sequences2 = loop$sequences;
     let direction = loop$direction;
-    let compare4 = loop$compare;
+    let compare5 = loop$compare;
     if (sequences2 instanceof Empty) {
       return toList([]);
     } else if (direction instanceof Ascending) {
@@ -1447,10 +1450,10 @@ function merge_all(loop$sequences, loop$direction, loop$compare) {
         let sequence = sequences2.head;
         return sequence;
       } else {
-        let sequences$1 = merge_ascending_pairs(sequences2, compare4, toList([]));
+        let sequences$1 = merge_ascending_pairs(sequences2, compare5, toList([]));
         loop$sequences = sequences$1;
         loop$direction = new Descending();
-        loop$compare = compare4;
+        loop$compare = compare5;
       }
     } else {
       let $ = sequences2.tail;
@@ -1458,15 +1461,15 @@ function merge_all(loop$sequences, loop$direction, loop$compare) {
         let sequence = sequences2.head;
         return reverse(sequence);
       } else {
-        let sequences$1 = merge_descending_pairs(sequences2, compare4, toList([]));
+        let sequences$1 = merge_descending_pairs(sequences2, compare5, toList([]));
         loop$sequences = sequences$1;
         loop$direction = new Ascending();
-        loop$compare = compare4;
+        loop$compare = compare5;
       }
     }
   }
 }
-function sort(list4, compare4) {
+function sort(list4, compare5) {
   if (list4 instanceof Empty) {
     return toList([]);
   } else {
@@ -1479,7 +1482,7 @@ function sort(list4, compare4) {
       let y = $.head;
       let rest$1 = $.tail;
       let _block;
-      let $1 = compare4(x, y);
+      let $1 = compare5(x, y);
       if ($1 instanceof Lt) {
         _block = new Ascending();
       } else if ($1 instanceof Eq) {
@@ -1490,26 +1493,18 @@ function sort(list4, compare4) {
       let direction = _block;
       let sequences$1 = sequences(
         rest$1,
-        compare4,
+        compare5,
         toList([x]),
         direction,
         y,
         toList([])
       );
-      return merge_all(sequences$1, new Ascending(), compare4);
+      return merge_all(sequences$1, new Ascending(), compare5);
     }
   }
 }
 
 // build/dev/javascript/gleam_stdlib/gleam/dynamic/decode.mjs
-var DecodeError = class extends CustomType {
-  constructor(expected, found, path) {
-    super();
-    this.expected = expected;
-    this.found = found;
-    this.path = path;
-  }
-};
 var Decoder = class extends CustomType {
   constructor(function$) {
     super();
@@ -1541,184 +1536,6 @@ function map2(decoder, transformer) {
     }
   );
 }
-function run_decoders(loop$data, loop$failure, loop$decoders) {
-  while (true) {
-    let data = loop$data;
-    let failure2 = loop$failure;
-    let decoders = loop$decoders;
-    if (decoders instanceof Empty) {
-      return failure2;
-    } else {
-      let decoder = decoders.head;
-      let decoders$1 = decoders.tail;
-      let $ = decoder.function(data);
-      let layer = $;
-      let errors = $[1];
-      if (errors instanceof Empty) {
-        return layer;
-      } else {
-        loop$data = data;
-        loop$failure = failure2;
-        loop$decoders = decoders$1;
-      }
-    }
-  }
-}
-function one_of(first, alternatives) {
-  return new Decoder(
-    (dynamic_data) => {
-      let $ = first.function(dynamic_data);
-      let layer = $;
-      let errors = $[1];
-      if (errors instanceof Empty) {
-        return layer;
-      } else {
-        return run_decoders(dynamic_data, layer, alternatives);
-      }
-    }
-  );
-}
-function run_dynamic_function(data, name, f) {
-  let $ = f(data);
-  if ($ instanceof Ok) {
-    let data$1 = $[0];
-    return [data$1, toList([])];
-  } else {
-    let zero = $[0];
-    return [
-      zero,
-      toList([new DecodeError(name, classify_dynamic(data), toList([]))])
-    ];
-  }
-}
-function decode_int(data) {
-  return run_dynamic_function(data, "Int", int);
-}
-var int2 = /* @__PURE__ */ new Decoder(decode_int);
-function decode_string(data) {
-  return run_dynamic_function(data, "String", string);
-}
-var string2 = /* @__PURE__ */ new Decoder(decode_string);
-function list2(inner) {
-  return new Decoder(
-    (data) => {
-      return list(
-        data,
-        inner.function,
-        (p2, k) => {
-          return push_path(p2, toList([k]));
-        },
-        0,
-        toList([])
-      );
-    }
-  );
-}
-function push_path(layer, path) {
-  let decoder = one_of(
-    string2,
-    toList([
-      (() => {
-        let _pipe = int2;
-        return map2(_pipe, to_string);
-      })()
-    ])
-  );
-  let path$1 = map(
-    path,
-    (key2) => {
-      let key$1 = identity(key2);
-      let $ = run(key$1, decoder);
-      if ($ instanceof Ok) {
-        let key$2 = $[0];
-        return key$2;
-      } else {
-        return "<" + classify_dynamic(key$1) + ">";
-      }
-    }
-  );
-  let errors = map(
-    layer[1],
-    (error) => {
-      let _record = error;
-      return new DecodeError(
-        _record.expected,
-        _record.found,
-        append(path$1, error.path)
-      );
-    }
-  );
-  return [layer[0], errors];
-}
-function index3(loop$path, loop$position, loop$inner, loop$data, loop$handle_miss) {
-  while (true) {
-    let path = loop$path;
-    let position = loop$position;
-    let inner = loop$inner;
-    let data = loop$data;
-    let handle_miss = loop$handle_miss;
-    if (path instanceof Empty) {
-      let _pipe = inner(data);
-      return push_path(_pipe, reverse(position));
-    } else {
-      let key2 = path.head;
-      let path$1 = path.tail;
-      let $ = index2(data, key2);
-      if ($ instanceof Ok) {
-        let $1 = $[0];
-        if ($1 instanceof Some) {
-          let data$1 = $1[0];
-          loop$path = path$1;
-          loop$position = prepend(key2, position);
-          loop$inner = inner;
-          loop$data = data$1;
-          loop$handle_miss = handle_miss;
-        } else {
-          return handle_miss(data, prepend(key2, position));
-        }
-      } else {
-        let kind = $[0];
-        let $1 = inner(data);
-        let default$ = $1[0];
-        let _pipe = [
-          default$,
-          toList([new DecodeError(kind, classify_dynamic(data), toList([]))])
-        ];
-        return push_path(_pipe, reverse(position));
-      }
-    }
-  }
-}
-function subfield(field_path, field_decoder, next) {
-  return new Decoder(
-    (data) => {
-      let $ = index3(
-        field_path,
-        toList([]),
-        field_decoder.function,
-        data,
-        (data2, position) => {
-          let $12 = field_decoder.function(data2);
-          let default$ = $12[0];
-          let _pipe = [
-            default$,
-            toList([new DecodeError("Field", "Nothing", toList([]))])
-          ];
-          return push_path(_pipe, reverse(position));
-        }
-      );
-      let out = $[0];
-      let errors1 = $[1];
-      let $1 = next(out).function(data);
-      let out$1 = $1[0];
-      let errors2 = $1[1];
-      return [out$1, append(errors1, errors2)];
-    }
-  );
-}
-function field(field_name, field_decoder, next) {
-  return subfield(toList([field_name]), field_decoder, next);
-}
 
 // build/dev/javascript/gleam_stdlib/gleam_stdlib.mjs
 var Nil = void 0;
@@ -1728,6 +1545,24 @@ function identity(x) {
 }
 function to_string(term) {
   return term.toString();
+}
+function graphemes(string5) {
+  const iterator = graphemes_iterator(string5);
+  if (iterator) {
+    return List.fromArray(Array.from(iterator).map((item) => item.segment));
+  } else {
+    return List.fromArray(string5.match(/./gsu));
+  }
+}
+var segmenter = void 0;
+function graphemes_iterator(string5) {
+  if (globalThis.Intl && Intl.Segmenter) {
+    segmenter ||= new Intl.Segmenter();
+    return segmenter.segment(string5)[Symbol.iterator]();
+  }
+}
+function split(xs, pattern) {
+  return List.fromArray(xs.split(pattern));
 }
 function starts_with(haystack, needle) {
   return haystack.startsWith(needle);
@@ -1769,82 +1604,6 @@ function map_get(map7, key2) {
 function map_insert(key2, value2, map7) {
   return map7.set(key2, value2);
 }
-function classify_dynamic(data) {
-  if (typeof data === "string") {
-    return "String";
-  } else if (typeof data === "boolean") {
-    return "Bool";
-  } else if (data instanceof Result) {
-    return "Result";
-  } else if (data instanceof List) {
-    return "List";
-  } else if (data instanceof BitArray) {
-    return "BitArray";
-  } else if (data instanceof Dict) {
-    return "Dict";
-  } else if (Number.isInteger(data)) {
-    return "Int";
-  } else if (Array.isArray(data)) {
-    return `Array`;
-  } else if (typeof data === "number") {
-    return "Float";
-  } else if (data === null) {
-    return "Nil";
-  } else if (data === void 0) {
-    return "Nil";
-  } else {
-    const type = typeof data;
-    return type.charAt(0).toUpperCase() + type.slice(1);
-  }
-}
-function index2(data, key2) {
-  if (data instanceof Dict || data instanceof WeakMap || data instanceof Map) {
-    const token2 = {};
-    const entry = data.get(key2, token2);
-    if (entry === token2) return new Ok(new None());
-    return new Ok(new Some(entry));
-  }
-  const key_is_int = Number.isInteger(key2);
-  if (key_is_int && key2 >= 0 && key2 < 8 && data instanceof List) {
-    let i = 0;
-    for (const value2 of data) {
-      if (i === key2) return new Ok(new Some(value2));
-      i++;
-    }
-    return new Error("Indexable");
-  }
-  if (key_is_int && Array.isArray(data) || data && typeof data === "object" || data && Object.getPrototypeOf(data) === Object.prototype) {
-    if (key2 in data) return new Ok(new Some(data[key2]));
-    return new Ok(new None());
-  }
-  return new Error(key_is_int ? "Indexable" : "Dict");
-}
-function list(data, decode2, pushPath, index5, emptyList) {
-  if (!(data instanceof List || Array.isArray(data))) {
-    const error = new DecodeError("List", classify_dynamic(data), emptyList);
-    return [emptyList, List.fromArray([error])];
-  }
-  const decoded = [];
-  for (const element3 of data) {
-    const layer = decode2(element3);
-    const [out, errors] = layer;
-    if (errors instanceof NonEmpty) {
-      const [_, errors2] = pushPath(layer, index5.toString());
-      return [emptyList, errors2];
-    }
-    decoded.push(out);
-    index5++;
-  }
-  return [List.fromArray(decoded), emptyList];
-}
-function int(data) {
-  if (Number.isInteger(data)) return new Ok(data);
-  return new Error(0);
-}
-function string(data) {
-  if (typeof data === "string") return new Ok(data);
-  return new Error("");
-}
 
 // build/dev/javascript/gleam_stdlib/gleam/string.mjs
 function concat_loop(loop$strings, loop$accumulator) {
@@ -1863,6 +1622,16 @@ function concat_loop(loop$strings, loop$accumulator) {
 }
 function concat2(strings) {
   return concat_loop(strings, "");
+}
+function split2(x, substring) {
+  if (substring === "") {
+    return graphemes(x);
+  } else {
+    let _pipe = x;
+    let _pipe$1 = identity(_pipe);
+    let _pipe$2 = split(_pipe$1, substring);
+    return map(_pipe$2, identity);
+  }
 }
 
 // build/dev/javascript/gleam_stdlib/gleam/result.mjs
@@ -2121,11 +1890,11 @@ var Event2 = class extends CustomType {
   }
 };
 var Handler = class extends CustomType {
-  constructor(prevent_default, stop_propagation, message) {
+  constructor(prevent_default, stop_propagation, message2) {
     super();
     this.prevent_default = prevent_default;
     this.stop_propagation = stop_propagation;
-    this.message = message;
+    this.message = message2;
   }
 };
 function merge(loop$attributes, loop$merged) {
@@ -2328,6 +2097,27 @@ var empty = /* @__PURE__ */ new Effect(
 function none() {
   return empty;
 }
+function from(effect) {
+  let task = (actions) => {
+    let dispatch = actions.dispatch;
+    return effect(dispatch);
+  };
+  let _record = empty;
+  return new Effect(toList([task]), _record.before_paint, _record.after_paint);
+}
+function batch(effects) {
+  return fold(
+    effects,
+    empty,
+    (acc, eff) => {
+      return new Effect(
+        fold(eff.synchronous, acc.synchronous, prepend2),
+        fold(eff.before_paint, acc.before_paint, prepend2),
+        fold(eff.after_paint, acc.after_paint, prepend2)
+      );
+    }
+  );
+}
 
 // build/dev/javascript/lustre/lustre/internals/mutable_map.ffi.mjs
 function empty2() {
@@ -2362,9 +2152,9 @@ var Key = class extends CustomType {
   }
 };
 var Index = class extends CustomType {
-  constructor(index5, parent) {
+  constructor(index4, parent) {
     super();
-    this.index = index5;
+    this.index = index4;
     this.parent = parent;
   }
 };
@@ -2387,9 +2177,9 @@ function do_matches(loop$path, loop$candidates) {
     }
   }
 }
-function add2(parent, index5, key2) {
+function add2(parent, index4, key2) {
   if (key2 === "") {
-    return new Index(index5, parent);
+    return new Index(index4, parent);
   } else {
     return new Key(key2, parent);
   }
@@ -2413,12 +2203,12 @@ function do_to_string(loop$path, loop$acc) {
       loop$path = parent;
       loop$acc = prepend(separator_element, prepend(key2, acc));
     } else {
-      let index5 = path.index;
+      let index4 = path.index;
       let parent = path.parent;
       loop$path = parent;
       loop$acc = prepend(
         separator_element,
-        prepend(to_string(index5), acc)
+        prepend(to_string(index4), acc)
       );
     }
   }
@@ -2566,7 +2356,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
   while (true) {
     let key2 = loop$key;
     let children = loop$children;
-    let index5 = loop$index;
+    let index4 = loop$index;
     let new_children = loop$new_children;
     let keyed_children = loop$keyed_children;
     if (children instanceof Empty) {
@@ -2577,7 +2367,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
         let node = $;
         if (node.key === "") {
           let children$1 = children.tail;
-          let child_key = key2 + "::" + to_string(index5);
+          let child_key = key2 + "::" + to_string(index4);
           let $1 = set_fragment_key(
             child_key,
             node.children,
@@ -2599,7 +2389,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
           );
           let new_node = _block;
           let new_children$1 = prepend(new_node, new_children);
-          let index$1 = index5 + 1;
+          let index$1 = index4 + 1;
           loop$key = key2;
           loop$children = children$1;
           loop$index = index$1;
@@ -2617,7 +2407,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
               child_key,
               keyed_node
             );
-            let index$1 = index5 + 1;
+            let index$1 = index4 + 1;
             loop$key = key2;
             loop$children = children$1;
             loop$index = index$1;
@@ -2627,7 +2417,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
             let node$2 = $;
             let children$1 = children.tail;
             let new_children$1 = prepend(node$2, new_children);
-            let index$1 = index5 + 1;
+            let index$1 = index4 + 1;
             loop$key = key2;
             loop$children = children$1;
             loop$index = index$1;
@@ -2647,7 +2437,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
             child_key,
             keyed_node
           );
-          let index$1 = index5 + 1;
+          let index$1 = index4 + 1;
           loop$key = key2;
           loop$children = children$1;
           loop$index = index$1;
@@ -2657,7 +2447,7 @@ function set_fragment_key(loop$key, loop$children, loop$index, loop$new_children
           let node$1 = $;
           let children$1 = children.tail;
           let new_children$1 = prepend(node$1, new_children);
-          let index$1 = index5 + 1;
+          let index$1 = index4 + 1;
           loop$key = key2;
           loop$children = children$1;
           loop$index = index$1;
@@ -2746,12 +2536,12 @@ var isEqual2 = (a, b) => {
   return areObjectsEqual(a, b);
 };
 var areArraysEqual = (a, b) => {
-  let index5 = a.length;
-  if (index5 !== b.length) {
+  let index4 = a.length;
+  if (index4 !== b.length) {
     return false;
   }
-  while (index5--) {
-    if (!isEqual2(a[index5], b[index5])) {
+  while (index4--) {
+    if (!isEqual2(a[index4], b[index4])) {
       return false;
     }
   }
@@ -2759,12 +2549,12 @@ var areArraysEqual = (a, b) => {
 };
 var areObjectsEqual = (a, b) => {
   const properties = Object.keys(a);
-  let index5 = properties.length;
-  if (Object.keys(b).length !== index5) {
+  let index4 = properties.length;
+  if (Object.keys(b).length !== index4) {
     return false;
   }
-  while (index5--) {
-    const property3 = properties[index5];
+  while (index4--) {
+    const property3 = properties[index4];
     if (!Object.hasOwn(b, property3)) {
       return false;
     }
@@ -3001,8 +2791,8 @@ function do_add_child(handlers, mapper, parent, child_index, child) {
     return add_attributes(handlers, composed_mapper, path, attributes);
   }
 }
-function add_child(events, mapper, parent, index5, child) {
-  let handlers = do_add_child(events.handlers, mapper, parent, index5, child);
+function add_child(events, mapper, parent, index4, child) {
+  let handlers = do_add_child(events.handlers, mapper, parent, index4, child);
   let _record = events;
   return new Events(
     handlers,
@@ -3140,9 +2930,9 @@ function p(attrs, children) {
 
 // build/dev/javascript/lustre/lustre/vdom/patch.mjs
 var Patch = class extends CustomType {
-  constructor(index5, removed, changes, children) {
+  constructor(index4, removed, changes, children) {
     super();
-    this.index = index5;
+    this.index = index4;
     this.removed = removed;
     this.changes = changes;
     this.children = children;
@@ -3188,10 +2978,10 @@ var RemoveKey = class extends CustomType {
   }
 };
 var Replace = class extends CustomType {
-  constructor(kind, from, count, with$) {
+  constructor(kind, from2, count, with$) {
     super();
     this.kind = kind;
-    this.from = from;
+    this.from = from2;
     this.count = count;
     this.with = with$;
   }
@@ -3205,15 +2995,15 @@ var Insert = class extends CustomType {
   }
 };
 var Remove = class extends CustomType {
-  constructor(kind, from, count) {
+  constructor(kind, from2, count) {
     super();
     this.kind = kind;
-    this.from = from;
+    this.from = from2;
     this.count = count;
   }
 };
-function new$5(index5, removed, changes, children) {
-  return new Patch(index5, removed, changes, children);
+function new$5(index4, removed, changes, children) {
+  return new Patch(index4, removed, changes, children);
 }
 var replace_text_kind = 0;
 function replace_text(content) {
@@ -3236,16 +3026,16 @@ function remove_key(key2, count) {
   return new RemoveKey(remove_key_kind, key2, count);
 }
 var replace_kind = 5;
-function replace2(from, count, with$) {
-  return new Replace(replace_kind, from, count, with$);
+function replace2(from2, count, with$) {
+  return new Replace(replace_kind, from2, count, with$);
 }
 var insert_kind = 6;
 function insert4(children, before) {
   return new Insert(insert_kind, children, before);
 }
 var remove_kind = 7;
-function remove2(from, count) {
-  return new Remove(remove_kind, from, count);
+function remove2(from2, count) {
+  return new Remove(remove_kind, from2, count);
 }
 
 // build/dev/javascript/lustre/lustre/vdom/diff.mjs
@@ -4329,11 +4119,11 @@ var Reconciler = class {
       let lastIndex = -1;
       let lastChild = null;
       iterate(patch.children, (child) => {
-        const index5 = child.index | 0;
-        const next = lastChild && lastIndex - index5 === 1 ? lastChild.previousSibling : childAt(node, index5);
+        const index4 = child.index | 0;
+        const next = lastChild && lastIndex - index4 === 1 ? lastChild.previousSibling : childAt(node, index4);
         self.#stack.push({ node: next, patch: child });
         lastChild = next;
-        lastIndex = index5;
+        lastIndex = index4;
       });
     }
   }
@@ -4364,8 +4154,8 @@ var Reconciler = class {
   #removeKey(node, key2, count) {
     this.#removeFromChild(node, getKeyedChild(node, key2), count);
   }
-  #remove(node, from, count) {
-    this.#removeFromChild(node, childAt(node, from), count);
+  #remove(node, from2, count) {
+    this.#removeFromChild(node, childAt(node, from2), count);
   }
   #removeFromChild(parent, child, count) {
     while (count-- > 0 && child !== null) {
@@ -4381,10 +4171,10 @@ var Reconciler = class {
       child = next;
     }
   }
-  #replace(parent, from, count, child) {
-    this.#remove(parent, from, count);
-    const el = this.#createChild(parent, from, child);
-    insertBefore(parent, el, childAt(parent, from));
+  #replace(parent, from2, count, child) {
+    this.#remove(parent, from2, count);
+    const el = this.#createChild(parent, from2, child);
+    insertBefore(parent, el, childAt(parent, from2));
   }
   #replaceText(node, content) {
     node.data = content ?? "";
@@ -4415,22 +4205,22 @@ var Reconciler = class {
     });
   }
   // CONSTRUCTORS --------------------------------------------------------------
-  #createChild(parent, index5, vnode) {
+  #createChild(parent, index4, vnode) {
     switch (vnode.kind) {
       case element_kind: {
-        const node = createChildElement(parent, index5, vnode);
+        const node = createChildElement(parent, index4, vnode);
         this.#createAttributes(node, vnode);
         this.#insert(node, vnode.children);
         return node;
       }
       case text_kind: {
-        return createChildText(parent, index5, vnode);
+        return createChildText(parent, index4, vnode);
       }
       case fragment_kind: {
         const node = createDocumentFragment();
-        const head = createChildText(parent, index5, vnode);
+        const head = createChildText(parent, index4, vnode);
         appendChild(node, head);
-        let childIndex = index5 + 1;
+        let childIndex = index4 + 1;
         iterate(vnode.children, (child) => {
           appendChild(node, this.#createChild(parent, childIndex, child));
           childIndex += advance(child);
@@ -4438,7 +4228,7 @@ var Reconciler = class {
         return node;
       }
       case unsafe_inner_html_kind: {
-        const node = createChildElement(parent, index5, vnode);
+        const node = createChildElement(parent, index4, vnode);
         this.#createAttributes(node, vnode);
         this.#replaceInnerHtml(node, vnode.inner_html);
         return node;
@@ -4548,21 +4338,21 @@ var iterate = (list4, callback) => {
 };
 var appendChild = (node, child) => node.appendChild(child);
 var insertBefore = (parent, node, referenceNode) => parent.insertBefore(node, referenceNode ?? null);
-var createChildElement = (parent, index5, { key: key2, tag, namespace }) => {
+var createChildElement = (parent, index4, { key: key2, tag, namespace }) => {
   const node = document2().createElementNS(namespace || NAMESPACE_HTML, tag);
-  initialiseMetadata(parent, node, index5, key2);
+  initialiseMetadata(parent, node, index4, key2);
   return node;
 };
-var createChildText = (parent, index5, { key: key2, content }) => {
+var createChildText = (parent, index4, { key: key2, content }) => {
   const node = document2().createTextNode(content ?? "");
-  initialiseMetadata(parent, node, index5, key2);
+  initialiseMetadata(parent, node, index4, key2);
   return node;
 };
 var createDocumentFragment = () => document2().createDocumentFragment();
 var childAt = (node, at) => node.childNodes[at | 0];
 var meta = Symbol("lustre");
-var initialiseMetadata = (parent, node, index5 = 0, key2 = "") => {
-  const segment = `${key2 || index5}`;
+var initialiseMetadata = (parent, node, index4 = 0, key2 = "") => {
+  const segment = `${key2 || index4}`;
   switch (node.nodeType) {
     case ELEMENT_NODE:
     case DOCUMENT_FRAGMENT_NODE:
@@ -4674,11 +4464,11 @@ var emptyTextNode = (parent) => {
   initialiseMetadata(parent, node);
   return node;
 };
-var virtualiseNode = (parent, node, index5) => {
+var virtualiseNode = (parent, node, index4) => {
   switch (node.nodeType) {
     case ELEMENT_NODE: {
       const key2 = node.getAttribute("data-lustre-key");
-      initialiseMetadata(parent, node, index5, key2);
+      initialiseMetadata(parent, node, index4, key2);
       if (key2) {
         node.removeAttribute("data-lustre-key");
       }
@@ -4694,10 +4484,10 @@ var virtualiseNode = (parent, node, index5) => {
       return key2 ? to_keyed(key2, vnode) : vnode;
     }
     case TEXT_NODE:
-      initialiseMetadata(parent, node, index5);
+      initialiseMetadata(parent, node, index4);
       return node.data ? text2(node.data) : null;
     case DOCUMENT_FRAGMENT_NODE:
-      initialiseMetadata(parent, node, index5);
+      initialiseMetadata(parent, node, index4);
       return node.childNodes.length > 0 ? fragment2(virtualiseChildNodes(node)) : null;
     default:
       return null;
@@ -4722,11 +4512,11 @@ var virtualiseInputEvents = (tag, node) => {
 };
 var virtualiseChildNodes = (node) => {
   let children = null;
-  let index5 = 0;
+  let index4 = 0;
   let child = node.firstChild;
   let ptr = null;
   while (child) {
-    const vnode = virtualiseNode(node, child, index5);
+    const vnode = virtualiseNode(node, child, index4);
     const next = child.nextSibling;
     if (vnode) {
       const list_node = new NonEmpty(vnode, null);
@@ -4735,7 +4525,7 @@ var virtualiseChildNodes = (node) => {
       } else {
         ptr = children = list_node;
       }
-      index5 += 1;
+      index4 += 1;
     } else {
       node.removeChild(child);
     }
@@ -4746,11 +4536,11 @@ var virtualiseChildNodes = (node) => {
   return children;
 };
 var virtualiseAttributes = (node) => {
-  let index5 = node.attributes.length;
+  let index4 = node.attributes.length;
   let attributes = empty_list;
-  while (index5-- > 0) {
+  while (index4-- > 0) {
     attributes = new NonEmpty(
-      virtualiseAttribute(node.attributes[index5]),
+      virtualiseAttribute(node.attributes[index4]),
       attributes
     );
   }
@@ -4765,10 +4555,10 @@ var virtualiseAttribute = (attr) => {
 // build/dev/javascript/lustre/lustre/runtime/client/runtime.ffi.mjs
 var is_browser = () => !!document2();
 var Runtime = class {
-  constructor(root3, [model, effects], view4, update5) {
+  constructor(root3, [model, effects], view5, update5) {
     this.root = root3;
     this.#model = model;
-    this.#view = view4;
+    this.#view = view5;
     this.#update = update5;
     this.#reconciler = new Reconciler(this.root, (event2, path, name) => {
       const [events, result] = handle(this.#events, path, name, event2);
@@ -4899,9 +4689,9 @@ function listAppend(a, b) {
 
 // build/dev/javascript/lustre/lustre/runtime/server/runtime.mjs
 var EffectDispatchedMessage = class extends CustomType {
-  constructor(message) {
+  constructor(message2) {
     super();
-    this.message = message;
+    this.message = message2;
   }
 };
 var EffectEmitEvent = class extends CustomType {
@@ -4929,7 +4719,7 @@ var Config2 = class extends CustomType {
   }
 };
 function new$6(options) {
-  let init4 = new Config2(
+  let init5 = new Config2(
     false,
     true,
     empty_dict(),
@@ -4941,7 +4731,7 @@ function new$6(options) {
   );
   return fold(
     options,
-    init4,
+    init5,
     (config, option) => {
       return option.apply(config);
     }
@@ -4950,24 +4740,24 @@ function new$6(options) {
 
 // build/dev/javascript/lustre/lustre/runtime/client/spa.ffi.mjs
 var Spa = class _Spa {
-  static start({ init: init4, update: update5, view: view4 }, selector, flags) {
+  static start({ init: init5, update: update5, view: view5 }, selector, flags) {
     if (!is_browser()) return new Error(new NotABrowser());
     const root3 = selector instanceof HTMLElement ? selector : document2().querySelector(selector);
     if (!root3) return new Error(new ElementNotFound(selector));
-    return new Ok(new _Spa(root3, init4(flags), update5, view4));
+    return new Ok(new _Spa(root3, init5(flags), update5, view5));
   }
   #runtime;
-  constructor(root3, [init4, effects], update5, view4) {
-    this.#runtime = new Runtime(root3, [init4, effects], view4, update5);
+  constructor(root3, [init5, effects], update5, view5) {
+    this.#runtime = new Runtime(root3, [init5, effects], view5, update5);
   }
-  send(message) {
-    switch (message.constructor) {
+  send(message2) {
+    switch (message2.constructor) {
       case EffectDispatchedMessage: {
-        this.dispatch(message.message, false);
+        this.dispatch(message2.message, false);
         break;
       }
       case EffectEmitEvent: {
-        this.emit(message.name, message.data);
+        this.emit(message2.name, message2.data);
         break;
       }
       case SystemRequestedShutdown:
@@ -4985,11 +4775,11 @@ var start = Spa.start;
 
 // build/dev/javascript/lustre/lustre.mjs
 var App = class extends CustomType {
-  constructor(init4, update5, view4, config) {
+  constructor(init5, update5, view5, config) {
     super();
-    this.init = init4;
+    this.init = init5;
     this.update = update5;
-    this.view = view4;
+    this.view = view5;
     this.config = config;
   }
 };
@@ -5001,8 +4791,8 @@ var ElementNotFound = class extends CustomType {
 };
 var NotABrowser = class extends CustomType {
 };
-function application(init4, update5, view4) {
-  return new App(init4, update5, view4, new$6(empty_list));
+function application(init5, update5, view5) {
+  return new App(init5, update5, view5, new$6(empty_list));
 }
 function start3(app, selector, start_args) {
   return guard(
@@ -5010,6 +4800,164 @@ function start3(app, selector, start_args) {
     new Error(new NotABrowser()),
     () => {
       return start(app, selector, start_args);
+    }
+  );
+}
+
+// build/dev/javascript/gleam_stdlib/gleam/uri.mjs
+var Uri = class extends CustomType {
+  constructor(scheme, userinfo, host, port, path, query, fragment3) {
+    super();
+    this.scheme = scheme;
+    this.userinfo = userinfo;
+    this.host = host;
+    this.port = port;
+    this.path = path;
+    this.query = query;
+    this.fragment = fragment3;
+  }
+};
+function remove_dot_segments_loop(loop$input, loop$accumulator) {
+  while (true) {
+    let input = loop$input;
+    let accumulator = loop$accumulator;
+    if (input instanceof Empty) {
+      return reverse(accumulator);
+    } else {
+      let segment = input.head;
+      let rest = input.tail;
+      let _block;
+      if (segment === "") {
+        let accumulator$12 = accumulator;
+        _block = accumulator$12;
+      } else if (segment === ".") {
+        let accumulator$12 = accumulator;
+        _block = accumulator$12;
+      } else if (segment === "..") {
+        if (accumulator instanceof Empty) {
+          _block = toList([]);
+        } else {
+          let accumulator$12 = accumulator.tail;
+          _block = accumulator$12;
+        }
+      } else {
+        let segment$1 = segment;
+        let accumulator$12 = accumulator;
+        _block = prepend(segment$1, accumulator$12);
+      }
+      let accumulator$1 = _block;
+      loop$input = rest;
+      loop$accumulator = accumulator$1;
+    }
+  }
+}
+function remove_dot_segments(input) {
+  return remove_dot_segments_loop(input, toList([]));
+}
+function path_segments(path) {
+  return remove_dot_segments(split2(path, "/"));
+}
+
+// build/dev/javascript/modem/modem.ffi.mjs
+var defaults = {
+  handle_external_links: false,
+  handle_internal_links: true
+};
+var initial_location = globalThis?.window?.location?.href;
+var do_initial_uri = () => {
+  if (!initial_location) {
+    return new Error(void 0);
+  } else {
+    return new Ok(uri_from_url(new URL(initial_location)));
+  }
+};
+var do_init = (dispatch, options = defaults) => {
+  document.addEventListener("click", (event2) => {
+    const a = find_anchor(event2.target);
+    if (!a) return;
+    try {
+      const url = new URL(a.href);
+      const uri = uri_from_url(url);
+      const is_external = url.host !== window.location.host;
+      if (!options.handle_external_links && is_external) return;
+      if (!options.handle_internal_links && !is_external) return;
+      event2.preventDefault();
+      if (!is_external) {
+        window.history.pushState({}, "", a.href);
+        window.requestAnimationFrame(() => {
+          if (url.hash) {
+            document.getElementById(url.hash.slice(1))?.scrollIntoView();
+          }
+        });
+      }
+      return dispatch(uri);
+    } catch {
+      return;
+    }
+  });
+  window.addEventListener("popstate", (e) => {
+    e.preventDefault();
+    const url = new URL(window.location.href);
+    const uri = uri_from_url(url);
+    window.requestAnimationFrame(() => {
+      if (url.hash) {
+        document.getElementById(url.hash.slice(1))?.scrollIntoView();
+      }
+    });
+    dispatch(uri);
+  });
+  window.addEventListener("modem-push", ({ detail }) => {
+    dispatch(detail);
+  });
+  window.addEventListener("modem-replace", ({ detail }) => {
+    dispatch(detail);
+  });
+};
+var find_anchor = (el) => {
+  if (!el || el.tagName === "BODY") {
+    return null;
+  } else if (el.tagName === "A") {
+    return el;
+  } else {
+    return find_anchor(el.parentElement);
+  }
+};
+var uri_from_url = (url) => {
+  return new Uri(
+    /* scheme   */
+    url.protocol ? new Some(url.protocol.slice(0, -1)) : new None(),
+    /* userinfo */
+    new None(),
+    /* host     */
+    url.hostname ? new Some(url.hostname) : new None(),
+    /* port     */
+    url.port ? new Some(Number(url.port)) : new None(),
+    /* path     */
+    url.pathname,
+    /* query    */
+    url.search ? new Some(url.search.slice(1)) : new None(),
+    /* fragment */
+    url.hash ? new Some(url.hash.slice(1)) : new None()
+  );
+};
+
+// build/dev/javascript/modem/modem.mjs
+function init(handler) {
+  return from(
+    (dispatch) => {
+      return guard(
+        !is_browser(),
+        void 0,
+        () => {
+          return do_init(
+            (uri) => {
+              let _pipe = uri;
+              let _pipe$1 = handler(_pipe);
+              return dispatch(_pipe$1);
+            }
+          );
+        }
+      );
     }
   );
 }
@@ -5028,16 +4976,26 @@ function innerText(element3) {
   return element3.innerText;
 }
 
+// build/dev/javascript/dire/shared.mjs
+var Shared = class extends CustomType {
+  constructor(flags) {
+    super();
+    this.flags = flags;
+  }
+};
+var Flags = class extends CustomType {
+};
+
 // build/dev/javascript/dire/pages/error.mjs
 var Model = class extends CustomType {
 };
-function init(_) {
+function init2(_) {
   return [new Model(), none()];
 }
 function update2(_, _1) {
   return [new Model(), none()];
 }
-function view(_) {
+function view2(_) {
   return p(
     toList([class$("text-red-500 font-bold")]),
     toList([text3("Error")])
@@ -5045,47 +5003,71 @@ function view(_) {
 }
 
 // build/dev/javascript/dire/pages/home.mjs
-var Flags = class extends CustomType {
-};
 var Model2 = class extends CustomType {
 };
-function flags_decoder() {
-  return success(new Flags());
-}
-function init2(_) {
+function init3(_) {
   return [new Model2(), none()];
 }
 function update3(_, _1) {
   return [new Model2(), none()];
 }
-function view2(_) {
+function view3(_) {
   return p(
     toList([class$("text-teal-400 font-bold")]),
     toList([text3("Home")])
   );
 }
 
+// build/dev/javascript/dire/route.mjs
+var Home = class extends CustomType {
+};
+var NotFound = class extends CustomType {
+  constructor(uri) {
+    super();
+    this.uri = uri;
+  }
+};
+function to_route(uri) {
+  let $ = path_segments(uri.path);
+  if ($ instanceof Empty) {
+    return new Home();
+  } else {
+    let $1 = $.tail;
+    if ($1 instanceof Empty) {
+      let $2 = $.head;
+      if ($2 === "") {
+        return new Home();
+      } else {
+        return new NotFound(new Some(uri));
+      }
+    } else {
+      return new NotFound(new Some(uri));
+    }
+  }
+}
+function initial_route() {
+  let _pipe = do_initial_uri();
+  let _pipe$1 = map3(_pipe, to_route);
+  return unwrap(_pipe$1, new NotFound(new None()));
+}
+
 // build/dev/javascript/dire/dire.mjs
 var FILEPATH = "src/dire.gleam";
-var HomeFlags = class extends CustomType {
-  constructor(page_flags) {
+var Model3 = class extends CustomType {
+  constructor(shared, route, page) {
     super();
-    this.page_flags = page_flags;
+    this.shared = shared;
+    this.route = route;
+    this.page = page;
   }
 };
-var ErrorFlags = class extends CustomType {
-  constructor(page_flags) {
-    super();
-    this.page_flags = page_flags;
-  }
-};
-var HomeModel = class extends CustomType {
+var HomePage = class extends CustomType {
   constructor(page_model) {
     super();
     this.page_model = page_model;
   }
 };
-var ErrorModel = class extends CustomType {
+var ErrorPage = class extends CustomType {
   constructor(page_model) {
     super();
     this.page_model = page_model;
@@ -5103,62 +5085,41 @@ var ErrorMsg = class extends CustomType {
     this.page_msg = page_msg;
   }
 };
-function page_flags_decoder(field_name, path_segments, next) {
-  if (path_segments instanceof Empty) {
-    return field(
-      field_name,
-      flags_decoder(),
-      (page_flags) => {
-        return next(new HomeFlags(page_flags));
-      }
-    );
-  } else {
-    return next(new ErrorFlags(void 0));
+var CustNavigatedTo = class extends CustomType {
+  constructor(route) {
+    super();
+    this.route = route;
   }
+};
+function flags_decoder() {
+  return success(new Flags());
 }
-function flags_decoder2() {
-  return field(
-    "path_segments",
-    list2(string2),
-    (path_segments) => {
-      return page_flags_decoder(
-        "page_flags",
-        path_segments,
-        (flags) => {
-          return success(flags);
-        }
-      );
-    }
-  );
+function init_helper(shared, page_init, page_constructor, msg_constructor) {
+  let $ = page_init(shared);
+  let page_inner_model = $[0];
+  let page_inner_effect = $[1];
+  let page = page_constructor(page_inner_model);
+  let page_effect = map4(page_inner_effect, msg_constructor);
+  return [page, page_effect];
 }
-function init_helper(page_flags, page_init, model_constructor, msg_constructor) {
-  let $ = page_init(page_flags);
-  let page_model = $[0];
-  let page_effect = $[1];
-  let model = model_constructor(page_model);
-  let effect = map4(page_effect, msg_constructor);
-  return [model, effect];
-}
-function init3(flags) {
-  if (flags instanceof HomeFlags) {
-    let page_flags = flags.page_flags;
+function init_route(shared, route) {
+  if (route instanceof Home) {
     return init_helper(
-      page_flags,
-      init2,
+      shared,
+      init3,
       (var0) => {
-        return new HomeModel(var0);
+        return new HomePage(var0);
       },
       (var0) => {
         return new HomeMsg(var0);
       }
     );
   } else {
-    let page_flags = flags.page_flags;
     return init_helper(
-      page_flags,
-      init,
+      shared,
+      init2,
       (var0) => {
-        return new ErrorModel(var0);
+        return new ErrorPage(var0);
       },
       (var0) => {
         return new ErrorMsg(var0);
@@ -5166,69 +5127,102 @@ function init3(flags) {
     );
   }
 }
-function update_helper(page_model, page_msg, page_update, model_constructor, msg_constructor) {
-  let $ = page_update(page_model, page_msg);
-  let page_model$1 = $[0];
+function init4(flags) {
+  let shared = new Shared(flags);
+  let route = initial_route();
+  let $ = init_route(shared, route);
+  let page = $[0];
   let page_effect = $[1];
-  let model = model_constructor(page_model$1);
-  let effect = map4(page_effect, msg_constructor);
+  let model = new Model3(shared, route, page);
+  let route_effect = init(
+    (uri) => {
+      let _pipe = uri;
+      let _pipe$1 = to_route(_pipe);
+      return new CustNavigatedTo(_pipe$1);
+    }
+  );
+  let effect = batch(toList([page_effect, route_effect]));
   return [model, effect];
 }
+function update_page_helper(page_model, page_msg, page_update, page_constructor, msg_constructor) {
+  let $ = page_update(page_model, page_msg);
+  let page_inner_model = $[0];
+  let page_inner_effect = $[1];
+  let page_effect = map4(page_inner_effect, msg_constructor);
+  let page = page_constructor(page_inner_model);
+  return [page, page_effect];
+}
 function update4(model, msg) {
+  let $ = model.route;
+  let $1 = model.page;
   if (msg instanceof HomeMsg) {
-    if (model instanceof HomeModel) {
-      let page_msg = msg.page_msg;
-      let page_model = model.page_model;
-      return update_helper(
-        page_model,
-        page_msg,
-        update3,
-        (var0) => {
-          return new HomeModel(var0);
-        },
-        (var0) => {
-          return new HomeMsg(var0);
-        }
-      );
+    if ($1 instanceof HomePage) {
+      if ($ instanceof Home) {
+        let page_msg = msg.page_msg;
+        let page_model = $1.page_model;
+        let $2 = update_page_helper(
+          page_model,
+          page_msg,
+          update3,
+          (var0) => {
+            return new HomePage(var0);
+          },
+          (var0) => {
+            return new HomeMsg(var0);
+          }
+        );
+        let page = $2[0];
+        let page_effect = $2[1];
+        let _block;
+        let _record = model;
+        _block = new Model3(_record.shared, _record.route, page);
+        let next_model = _block;
+        return [next_model, page_effect];
+      } else {
+        return [model, none()];
+      }
     } else {
-      let $ = init(void 0);
-      let page_model = $[0];
-      let page_effect = $[1];
-      let model$1 = new ErrorModel(page_model);
-      let effect = map4(
-        page_effect,
-        (var0) => {
-          return new ErrorMsg(var0);
-        }
-      );
-      return [model$1, effect];
+      return [model, none()];
     }
-  } else if (model instanceof ErrorModel) {
-    let page_msg = msg.page_msg;
-    let page_model = model.page_model;
-    return update_helper(
-      page_model,
-      page_msg,
-      update2,
-      (var0) => {
-        return new ErrorModel(var0);
-      },
-      (var0) => {
-        return new ErrorMsg(var0);
+  } else if (msg instanceof ErrorMsg) {
+    if ($1 instanceof ErrorPage) {
+      if ($ instanceof NotFound) {
+        let page_msg = msg.page_msg;
+        let page_model = $1.page_model;
+        let $2 = update_page_helper(
+          page_model,
+          page_msg,
+          update2,
+          (var0) => {
+            return new ErrorPage(var0);
+          },
+          (var0) => {
+            return new ErrorMsg(var0);
+          }
+        );
+        let page = $2[0];
+        let page_effect = $2[1];
+        let _block;
+        let _record = model;
+        _block = new Model3(_record.shared, _record.route, page);
+        let next_model = _block;
+        return [next_model, page_effect];
+      } else {
+        return [model, none()];
       }
-    );
+    } else {
+      return [model, none()];
+    }
   } else {
-    let $ = init(void 0);
-    let page_model = $[0];
-    let page_effect = $[1];
-    let model$1 = new ErrorModel(page_model);
-    let effect = map4(
-      page_effect,
-      (var0) => {
-        return new ErrorMsg(var0);
-      }
-    );
-    return [model$1, effect];
+    let route = msg.route;
+    let $2 = init_route(model.shared, route);
+    let page = $2[0];
+    let page_effect = $2[1];
+    let _block;
+    let _record = model;
+    _block = new Model3(_record.shared, route, page);
+    let next_model = _block;
+    return [next_model, page_effect];
   }
 }
 function view_helper(page_model, page_view, msg_constructor) {
@@ -5236,21 +5230,22 @@ function view_helper(page_model, page_view, msg_constructor) {
   let _pipe$1 = page_view(_pipe);
   return map5(_pipe$1, msg_constructor);
 }
-function view3(model) {
-  if (model instanceof HomeModel) {
-    let page_model = model.page_model;
+function view4(model) {
+  let $ = model.page;
+  if ($ instanceof HomePage) {
+    let page_model = $.page_model;
     return view_helper(
       page_model,
-      view2,
+      view3,
       (var0) => {
         return new HomeMsg(var0);
       }
     );
   } else {
-    let page_model = model.page_model;
+    let page_model = $.page_model;
     return view_helper(
       page_model,
-      view,
+      view2,
       (var0) => {
         return new ErrorMsg(var0);
       }
@@ -5268,29 +5263,29 @@ function main() {
       "let_assert",
       FILEPATH,
       "dire",
-      13,
+      16,
       "main",
       "Pattern match failed, no pattern matched the value.",
-      { value: $, start: 310, end: 428, pattern_start: 321, pattern_end: 334 }
+      { value: $, start: 404, end: 522, pattern_start: 415, pattern_end: 428 }
     );
   }
   let flags_str = $[0];
   let _block$1;
   let _pipe$2 = flags_str;
-  let _pipe$3 = parse(_pipe$2, flags_decoder2());
-  _block$1 = unwrap(_pipe$3, new ErrorFlags(void 0));
+  let _pipe$3 = parse(_pipe$2, flags_decoder());
+  _block$1 = unwrap(_pipe$3, new Flags());
   let flags = _block$1;
-  let app = application(init3, update4, view3);
+  let app = application(init4, update4, view4);
   let $1 = start3(app, "#app", flags);
   if (!($1 instanceof Ok)) {
     throw makeError(
       "let_assert",
       FILEPATH,
       "dire",
-      24,
+      27,
       "main",
       "Pattern match failed, no pattern matched the value.",
-      { value: $1, start: 597, end: 648, pattern_start: 608, pattern_end: 613 }
+      { value: $1, start: 669, end: 720, pattern_start: 680, pattern_end: 685 }
     );
   }
   return void 0;

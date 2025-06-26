@@ -2,6 +2,7 @@ import lustre/attribute
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
+import shared.{type Shared}
 
 pub type Model {
   Model
@@ -9,7 +10,7 @@ pub type Model {
 
 pub type Msg
 
-pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
+pub fn init(_flags: Shared) -> #(Model, Effect(Msg)) {
   #(Model, effect.none())
 }
 
