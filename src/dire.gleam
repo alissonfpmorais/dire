@@ -1,6 +1,8 @@
+import flags.{type Flags, Flags}
 import gleam/dynamic/decode.{type Decoder}
 import gleam/json
 import gleam/result
+import gleam/uri.{type Uri}
 import lustre
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
@@ -10,7 +12,6 @@ import pages/home
 import plinth/browser/document
 import plinth/browser/element as browser_element
 import route.{type Route}
-import shared.{type Flags, type Shared, Flags, Shared}
 
 pub fn main() -> Nil {
   let assert Ok(flags_str) =
@@ -30,7 +31,7 @@ pub fn main() -> Nil {
 }
 
 type Model {
-  Model(shared: Shared, route: Route, page: Page)
+  Model(flags: Flags, uri: Uri, route: Route, page: Page)
 }
 
 type Page {
@@ -49,10 +50,9 @@ fn flags_decoder() -> Decoder(Flags) {
 }
 
 fn init(flags: Flags) -> #(Model, Effect(Msg)) {
-  let shared = Shared(flags:)
-  let route = route.initial_route()
-  let #(page, page_effect) = init_route(shared, route)
-  let model = Model(shared:, route:, page:)
+  let #(uri, route) = route.initial_route()
+  let #(page, page_effect) = init_route(flags, route)
+  let model = Model(flags:, uri:, route:, page:)
   let route_effect =
     modem.init(fn(uri) {
       uri
@@ -65,27 +65,27 @@ fn init(flags: Flags) -> #(Model, Effect(Msg)) {
   #(model, effect)
 }
 
-fn init_route(shared: Shared, route: Route) -> #(Page, Effect(Msg)) {
+fn init_route(flags: Flags, route: Route) -> #(Page, Effect(Msg)) {
   case route {
     route.Home -> {
-      init_helper(shared, home.init, HomePage, HomeMsg)
+      init_helper(flags, home.init, HomePage, HomeMsg)
     }
 
-    route.NotFound -> {
-      init_helper(shared, error.init, ErrorPage, ErrorMsg)
+    route.Err -> {
+      init_helper(flags, error.init, ErrorPage, ErrorMsg)
     }
   }
 }
 
 fn init_helper(
-  shared: Shared,
-  page_init: fn(Shared) -> #(page_model, Effect(page_msg)),
+  flags: Flags,
+  page_init: fn(Flags) -> #(page_model, Effect(page_msg)),
   page_constructor: fn(page_model) -> Page,
   msg_constructor: fn(page_msg) -> Msg,
 ) -> #(Page, Effect(Msg)) {
-  let #(page_inner_model, page_inner_effect) = page_init(shared)
-  let page = page_constructor(page_inner_model)
-  let page_effect = effect.map(page_inner_effect, msg_constructor)
+  let #(inner_model, inner_effect) = page_init(flags)
+  let page = page_constructor(inner_model)
+  let page_effect = effect.map(inner_effect, msg_constructor)
 
   #(page, page_effect)
 }
@@ -93,33 +93,32 @@ fn init_helper(
 fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   case model.route, model.page, msg {
     _current_route, _page_model, CustNavigatedTo(route:) -> {
-      let #(page, page_effect) = init_route(model.shared, route)
+      let #(page, page_effect) = init_route(model.flags, route)
       let next_model = Model(..model, route:, page:)
 
       #(next_model, page_effect)
     }
 
     route.Home, HomePage(page_model:), HomeMsg(page_msg:) -> {
-      let #(page, page_effect) =
-        update_page_helper(page_model, page_msg, home.update, HomePage, HomeMsg)
-      let next_model = Model(..model, page:)
-
-      #(next_model, page_effect)
+      update_page_helper(
+        model,
+        page_model,
+        page_msg,
+        home.update,
+        HomePage,
+        HomeMsg,
+      )
     }
 
-    route.NotFound, ErrorPage(page_model:), ErrorMsg(page_msg:) -> {
-      let #(page, page_effect) =
-        update_page_helper(
-          page_model,
-          page_msg,
-          error.update,
-          ErrorPage,
-          ErrorMsg,
-        )
-
-      let next_model = Model(..model, page:)
-
-      #(next_model, page_effect)
+    route.Err, ErrorPage(page_model:), ErrorMsg(page_msg:) -> {
+      update_page_helper(
+        model,
+        page_model,
+        page_msg,
+        error.update,
+        ErrorPage,
+        ErrorMsg,
+      )
     }
 
     _, _, _ -> {
@@ -129,17 +128,19 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 }
 
 fn update_page_helper(
+  model: Model,
   page_model: page_model,
   page_msg: page_msg,
   page_update: fn(page_model, page_msg) -> #(page_model, Effect(page_msg)),
   page_constructor: fn(page_model) -> Page,
   msg_constructor: fn(page_msg) -> Msg,
-) -> #(Page, Effect(Msg)) {
-  let #(page_inner_model, page_inner_effect) = page_update(page_model, page_msg)
-  let page_effect = effect.map(page_inner_effect, msg_constructor)
-  let page = page_constructor(page_inner_model)
+) -> #(Model, Effect(Msg)) {
+  let #(inner_model, inner_effect) = page_update(page_model, page_msg)
+  let page_effect = effect.map(inner_effect, msg_constructor)
+  let page = page_constructor(inner_model)
+  let next_model = Model(..model, page:)
 
-  #(page, page_effect)
+  #(next_model, page_effect)
 }
 
 fn view(model: Model) -> Element(Msg) {
