@@ -9,6 +9,7 @@ import lustre/element.{type Element}
 import modem
 import pages/home
 import pages/not_found
+import pages/room
 import plinth/browser/document
 import plinth/browser/element as browser_element
 import route.{type Route}
@@ -36,11 +37,13 @@ type Model {
 
 type Page {
   HomePage(page_model: home.Model)
+  RoomPage(page_model: room.Model)
   NotFoundPage(page_model: not_found.Model)
 }
 
 type Msg {
   HomeMsg(page_msg: home.Msg)
+  RoomMsg(page_msg: room.Msg)
   NotFoundMsg(page_msg: not_found.Msg)
   CustNavigatedTo(route: Route)
 }
@@ -69,6 +72,10 @@ fn init_route(flags: Flags, route: Route) -> #(Page, Effect(Msg)) {
   case route {
     route.Home -> {
       init_helper(flags, home.init, HomePage, HomeMsg)
+    }
+
+    route.Room -> {
+      init_helper(flags, room.init, RoomPage, RoomMsg)
     }
 
     route.NotFound -> {
@@ -110,6 +117,17 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       )
     }
 
+    route.Room, RoomPage(page_model:), RoomMsg(page_msg:) -> {
+      update_page_helper(
+        model,
+        page_model,
+        page_msg,
+        room.update,
+        RoomPage,
+        RoomMsg,
+      )
+    }
+
     route.NotFound, NotFoundPage(page_model:), NotFoundMsg(page_msg:) -> {
       update_page_helper(
         model,
@@ -147,6 +165,10 @@ fn view(model: Model) -> Element(Msg) {
   case model.page {
     HomePage(page_model:) -> {
       view_helper(page_model, home.view, HomeMsg)
+    }
+
+    RoomPage(page_model:) -> {
+      view_helper(page_model, room.view, RoomMsg)
     }
 
     NotFoundPage(page_model:) -> {
