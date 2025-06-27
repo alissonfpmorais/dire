@@ -7,8 +7,8 @@ import lustre
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import modem
-import pages/error
 import pages/home
+import pages/not_found
 import plinth/browser/document
 import plinth/browser/element as browser_element
 import route.{type Route}
@@ -36,12 +36,12 @@ type Model {
 
 type Page {
   HomePage(page_model: home.Model)
-  ErrorPage(page_model: error.Model)
+  NotFoundPage(page_model: not_found.Model)
 }
 
 type Msg {
   HomeMsg(page_msg: home.Msg)
-  ErrorMsg(page_msg: error.Msg)
+  NotFoundMsg(page_msg: not_found.Msg)
   CustNavigatedTo(route: Route)
 }
 
@@ -71,8 +71,8 @@ fn init_route(flags: Flags, route: Route) -> #(Page, Effect(Msg)) {
       init_helper(flags, home.init, HomePage, HomeMsg)
     }
 
-    route.Err -> {
-      init_helper(flags, error.init, ErrorPage, ErrorMsg)
+    route.NotFound -> {
+      init_helper(flags, not_found.init, NotFoundPage, NotFoundMsg)
     }
   }
 }
@@ -110,14 +110,14 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       )
     }
 
-    route.Err, ErrorPage(page_model:), ErrorMsg(page_msg:) -> {
+    route.NotFound, NotFoundPage(page_model:), NotFoundMsg(page_msg:) -> {
       update_page_helper(
         model,
         page_model,
         page_msg,
-        error.update,
-        ErrorPage,
-        ErrorMsg,
+        not_found.update,
+        NotFoundPage,
+        NotFoundMsg,
       )
     }
 
@@ -149,8 +149,8 @@ fn view(model: Model) -> Element(Msg) {
       view_helper(page_model, home.view, HomeMsg)
     }
 
-    ErrorPage(page_model:) -> {
-      view_helper(page_model, error.view, ErrorMsg)
+    NotFoundPage(page_model:) -> {
+      view_helper(page_model, not_found.view, NotFoundMsg)
     }
   }
 }

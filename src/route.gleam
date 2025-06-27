@@ -3,7 +3,7 @@ import modem
 
 pub type Route {
   Home
-  Err
+  NotFound
 }
 
 pub fn initial_route() -> #(Uri, Route) {
@@ -16,13 +16,13 @@ pub fn initial_route() -> #(Uri, Route) {
 pub fn to_route(uri: Uri) -> Route {
   case uri.path_segments(uri.path) {
     [] | [""] -> Home
-    _ -> Err
+    _ -> NotFound
   }
 }
 
 pub fn to_str(route: Route) -> String {
   case route {
     Home -> ""
-    Err -> "/not_found"
+    NotFound -> "/not_found"
   }
 }

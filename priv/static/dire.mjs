@@ -1794,6 +1794,60 @@ function parse(json2, decoder) {
   return do_parse(json2, decoder);
 }
 
+// build/dev/javascript/gleam_stdlib/gleam/uri.mjs
+var Uri = class extends CustomType {
+  constructor(scheme, userinfo, host, port, path, query, fragment3) {
+    super();
+    this.scheme = scheme;
+    this.userinfo = userinfo;
+    this.host = host;
+    this.port = port;
+    this.path = path;
+    this.query = query;
+    this.fragment = fragment3;
+  }
+};
+function remove_dot_segments_loop(loop$input, loop$accumulator) {
+  while (true) {
+    let input = loop$input;
+    let accumulator = loop$accumulator;
+    if (input instanceof Empty) {
+      return reverse(accumulator);
+    } else {
+      let segment = input.head;
+      let rest = input.tail;
+      let _block;
+      if (segment === "") {
+        let accumulator$12 = accumulator;
+        _block = accumulator$12;
+      } else if (segment === ".") {
+        let accumulator$12 = accumulator;
+        _block = accumulator$12;
+      } else if (segment === "..") {
+        if (accumulator instanceof Empty) {
+          _block = toList([]);
+        } else {
+          let accumulator$12 = accumulator.tail;
+          _block = accumulator$12;
+        }
+      } else {
+        let segment$1 = segment;
+        let accumulator$12 = accumulator;
+        _block = prepend(segment$1, accumulator$12);
+      }
+      let accumulator$1 = _block;
+      loop$input = rest;
+      loop$accumulator = accumulator$1;
+    }
+  }
+}
+function remove_dot_segments(input) {
+  return remove_dot_segments_loop(input, toList([]));
+}
+function path_segments(path) {
+  return remove_dot_segments(split2(path, "/"));
+}
+
 // build/dev/javascript/gleam_stdlib/gleam/bool.mjs
 function guard(requirement, consequence, alternative) {
   if (requirement) {
@@ -4804,60 +4858,6 @@ function start3(app, selector, start_args) {
   );
 }
 
-// build/dev/javascript/gleam_stdlib/gleam/uri.mjs
-var Uri = class extends CustomType {
-  constructor(scheme, userinfo, host, port, path, query, fragment3) {
-    super();
-    this.scheme = scheme;
-    this.userinfo = userinfo;
-    this.host = host;
-    this.port = port;
-    this.path = path;
-    this.query = query;
-    this.fragment = fragment3;
-  }
-};
-function remove_dot_segments_loop(loop$input, loop$accumulator) {
-  while (true) {
-    let input = loop$input;
-    let accumulator = loop$accumulator;
-    if (input instanceof Empty) {
-      return reverse(accumulator);
-    } else {
-      let segment = input.head;
-      let rest = input.tail;
-      let _block;
-      if (segment === "") {
-        let accumulator$12 = accumulator;
-        _block = accumulator$12;
-      } else if (segment === ".") {
-        let accumulator$12 = accumulator;
-        _block = accumulator$12;
-      } else if (segment === "..") {
-        if (accumulator instanceof Empty) {
-          _block = toList([]);
-        } else {
-          let accumulator$12 = accumulator.tail;
-          _block = accumulator$12;
-        }
-      } else {
-        let segment$1 = segment;
-        let accumulator$12 = accumulator;
-        _block = prepend(segment$1, accumulator$12);
-      }
-      let accumulator$1 = _block;
-      loop$input = rest;
-      loop$accumulator = accumulator$1;
-    }
-  }
-}
-function remove_dot_segments(input) {
-  return remove_dot_segments_loop(input, toList([]));
-}
-function path_segments(path) {
-  return remove_dot_segments(split2(path, "/"));
-}
-
 // build/dev/javascript/modem/modem.ffi.mjs
 var defaults = {
   handle_external_links: false,
@@ -4976,17 +4976,11 @@ function innerText(element3) {
   return element3.innerText;
 }
 
-// build/dev/javascript/dire/shared.mjs
-var Shared = class extends CustomType {
-  constructor(flags) {
-    super();
-    this.flags = flags;
-  }
-};
+// build/dev/javascript/dire/flags.mjs
 var Flags = class extends CustomType {
 };
 
-// build/dev/javascript/dire/pages/error.mjs
+// build/dev/javascript/dire/pages/home.mjs
 var Model = class extends CustomType {
 };
 function init2(_) {
@@ -4997,12 +4991,12 @@ function update2(_, _1) {
 }
 function view2(_) {
   return p(
-    toList([class$("text-red-500 font-bold")]),
-    toList([text3("Error")])
+    toList([class$("text-teal-400 font-bold")]),
+    toList([text3("Home")])
   );
 }
 
-// build/dev/javascript/dire/pages/home.mjs
+// build/dev/javascript/dire/pages/not_found.mjs
 var Model2 = class extends CustomType {
 };
 function init3(_) {
@@ -5013,19 +5007,16 @@ function update3(_, _1) {
 }
 function view3(_) {
   return p(
-    toList([class$("text-teal-400 font-bold")]),
-    toList([text3("Home")])
+    toList([class$("text-red-500 font-bold")]),
+    toList([text3("Error")])
   );
 }
 
 // build/dev/javascript/dire/route.mjs
+var FILEPATH = "src/route.gleam";
 var Home = class extends CustomType {
 };
 var NotFound = class extends CustomType {
-  constructor(uri) {
-    super();
-    this.uri = uri;
-  }
 };
 function to_route(uri) {
   let $ = path_segments(uri.path);
@@ -5038,25 +5029,38 @@ function to_route(uri) {
       if ($2 === "") {
         return new Home();
       } else {
-        return new NotFound(new Some(uri));
+        return new NotFound();
       }
     } else {
-      return new NotFound(new Some(uri));
+      return new NotFound();
     }
   }
 }
 function initial_route() {
-  let _pipe = do_initial_uri();
-  let _pipe$1 = map3(_pipe, to_route);
-  return unwrap(_pipe$1, new NotFound(new None()));
+  let $ = do_initial_uri();
+  if (!($ instanceof Ok)) {
+    throw makeError(
+      "let_assert",
+      FILEPATH,
+      "route",
+      10,
+      "initial_route",
+      "Pattern match failed, no pattern matched the value.",
+      { value: $, start: 124, end: 164, pattern_start: 135, pattern_end: 142 }
+    );
+  }
+  let uri = $[0];
+  let route = to_route(uri);
+  return [uri, route];
 }
 
 // build/dev/javascript/dire/dire.mjs
-var FILEPATH = "src/dire.gleam";
+var FILEPATH2 = "src/dire.gleam";
 var Model3 = class extends CustomType {
-  constructor(shared, route, page) {
+  constructor(flags, uri, route, page) {
     super();
-    this.shared = shared;
+    this.flags = flags;
+    this.uri = uri;
     this.route = route;
     this.page = page;
   }
@@ -5067,7 +5071,7 @@ var HomePage = class extends CustomType {
     this.page_model = page_model;
   }
 };
-var ErrorPage = class extends CustomType {
+var NotFoundPage = class extends CustomType {
   constructor(page_model) {
     super();
     this.page_model = page_model;
@@ -5079,7 +5083,7 @@ var HomeMsg = class extends CustomType {
     this.page_msg = page_msg;
   }
 };
-var ErrorMsg = class extends CustomType {
+var NotFoundMsg = class extends CustomType {
   constructor(page_msg) {
     super();
     this.page_msg = page_msg;
@@ -5094,19 +5098,19 @@ var CustNavigatedTo = class extends CustomType {
 function flags_decoder() {
   return success(new Flags());
 }
-function init_helper(shared, page_init, page_constructor, msg_constructor) {
-  let $ = page_init(shared);
-  let page_inner_model = $[0];
-  let page_inner_effect = $[1];
-  let page = page_constructor(page_inner_model);
-  let page_effect = map4(page_inner_effect, msg_constructor);
+function init_helper(flags, page_init, page_constructor, msg_constructor) {
+  let $ = page_init(flags);
+  let inner_model = $[0];
+  let inner_effect = $[1];
+  let page = page_constructor(inner_model);
+  let page_effect = map4(inner_effect, msg_constructor);
   return [page, page_effect];
 }
-function init_route(shared, route) {
+function init_route(flags, route) {
   if (route instanceof Home) {
     return init_helper(
-      shared,
-      init3,
+      flags,
+      init2,
       (var0) => {
         return new HomePage(var0);
       },
@@ -5116,27 +5120,28 @@ function init_route(shared, route) {
     );
   } else {
     return init_helper(
-      shared,
-      init2,
+      flags,
+      init3,
       (var0) => {
-        return new ErrorPage(var0);
+        return new NotFoundPage(var0);
       },
       (var0) => {
-        return new ErrorMsg(var0);
+        return new NotFoundMsg(var0);
       }
     );
   }
 }
 function init4(flags) {
-  let shared = new Shared(flags);
-  let route = initial_route();
-  let $ = init_route(shared, route);
-  let page = $[0];
-  let page_effect = $[1];
-  let model = new Model3(shared, route, page);
+  let $ = initial_route();
+  let uri = $[0];
+  let route = $[1];
+  let $1 = init_route(flags, route);
+  let page = $1[0];
+  let page_effect = $1[1];
+  let model = new Model3(flags, uri, route, page);
   let route_effect = init(
-    (uri) => {
-      let _pipe = uri;
+    (uri2) => {
+      let _pipe = uri2;
       let _pipe$1 = to_route(_pipe);
       return new CustNavigatedTo(_pipe$1);
     }
@@ -5144,13 +5149,17 @@ function init4(flags) {
   let effect = batch(toList([page_effect, route_effect]));
   return [model, effect];
 }
-function update_page_helper(page_model, page_msg, page_update, page_constructor, msg_constructor) {
+function update_page_helper(model, page_model, page_msg, page_update, page_constructor, msg_constructor) {
   let $ = page_update(page_model, page_msg);
-  let page_inner_model = $[0];
-  let page_inner_effect = $[1];
-  let page_effect = map4(page_inner_effect, msg_constructor);
-  let page = page_constructor(page_inner_model);
-  return [page, page_effect];
+  let inner_model = $[0];
+  let inner_effect = $[1];
+  let page_effect = map4(inner_effect, msg_constructor);
+  let page = page_constructor(inner_model);
+  let _block;
+  let _record = model;
+  _block = new Model3(_record.flags, _record.uri, _record.route, page);
+  let next_model = _block;
+  return [next_model, page_effect];
 }
 function update4(model, msg) {
   let $ = model.route;
@@ -5160,10 +5169,11 @@ function update4(model, msg) {
       if ($ instanceof Home) {
         let page_msg = msg.page_msg;
         let page_model = $1.page_model;
-        let $2 = update_page_helper(
+        return update_page_helper(
+          model,
           page_model,
           page_msg,
-          update3,
+          update2,
           (var0) => {
             return new HomePage(var0);
           },
@@ -5171,42 +5181,29 @@ function update4(model, msg) {
             return new HomeMsg(var0);
           }
         );
-        let page = $2[0];
-        let page_effect = $2[1];
-        let _block;
-        let _record = model;
-        _block = new Model3(_record.shared, _record.route, page);
-        let next_model = _block;
-        return [next_model, page_effect];
       } else {
         return [model, none()];
       }
     } else {
       return [model, none()];
     }
-  } else if (msg instanceof ErrorMsg) {
-    if ($1 instanceof ErrorPage) {
+  } else if (msg instanceof NotFoundMsg) {
+    if ($1 instanceof NotFoundPage) {
       if ($ instanceof NotFound) {
         let page_msg = msg.page_msg;
         let page_model = $1.page_model;
-        let $2 = update_page_helper(
+        return update_page_helper(
+          model,
           page_model,
           page_msg,
-          update2,
+          update3,
           (var0) => {
-            return new ErrorPage(var0);
+            return new NotFoundPage(var0);
           },
           (var0) => {
-            return new ErrorMsg(var0);
+            return new NotFoundMsg(var0);
           }
         );
-        let page = $2[0];
-        let page_effect = $2[1];
-        let _block;
-        let _record = model;
-        _block = new Model3(_record.shared, _record.route, page);
-        let next_model = _block;
-        return [next_model, page_effect];
       } else {
         return [model, none()];
       }
@@ -5215,12 +5212,12 @@ function update4(model, msg) {
     }
   } else {
     let route = msg.route;
-    let $2 = init_route(model.shared, route);
+    let $2 = init_route(model.flags, route);
     let page = $2[0];
     let page_effect = $2[1];
     let _block;
     let _record = model;
-    _block = new Model3(_record.shared, route, page);
+    _block = new Model3(_record.flags, _record.uri, route, page);
     let next_model = _block;
     return [next_model, page_effect];
   }
@@ -5236,7 +5233,7 @@ function view4(model) {
     let page_model = $.page_model;
     return view_helper(
       page_model,
-      view3,
+      view2,
       (var0) => {
         return new HomeMsg(var0);
       }
@@ -5245,9 +5242,9 @@ function view4(model) {
     let page_model = $.page_model;
     return view_helper(
       page_model,
-      view2,
+      view3,
       (var0) => {
-        return new ErrorMsg(var0);
+        return new NotFoundMsg(var0);
       }
     );
   }
@@ -5261,12 +5258,12 @@ function main() {
   if (!($ instanceof Ok)) {
     throw makeError(
       "let_assert",
-      FILEPATH,
+      FILEPATH2,
       "dire",
-      16,
+      17,
       "main",
       "Pattern match failed, no pattern matched the value.",
-      { value: $, start: 404, end: 522, pattern_start: 415, pattern_end: 428 }
+      { value: $, start: 414, end: 532, pattern_start: 425, pattern_end: 438 }
     );
   }
   let flags_str = $[0];
@@ -5280,12 +5277,12 @@ function main() {
   if (!($1 instanceof Ok)) {
     throw makeError(
       "let_assert",
-      FILEPATH,
+      FILEPATH2,
       "dire",
-      27,
+      28,
       "main",
       "Pattern match failed, no pattern matched the value.",
-      { value: $1, start: 669, end: 720, pattern_start: 680, pattern_end: 685 }
+      { value: $1, start: 679, end: 730, pattern_start: 690, pattern_end: 695 }
     );
   }
   return void 0;
