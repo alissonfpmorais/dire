@@ -7,6 +7,7 @@ import lustre
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import modem
+import pages/count
 import pages/home
 import pages/not_found
 import pages/room
@@ -39,12 +40,14 @@ type Page {
   HomePage(page_model: home.Model)
   RoomPage(page_model: room.Model)
   NotFoundPage(page_model: not_found.Model)
+  CountPage(page_model: count.Model)
 }
 
 type Msg {
   HomeMsg(page_msg: home.Msg)
   RoomMsg(page_msg: room.Msg)
   NotFoundMsg(page_msg: not_found.Msg)
+  CountMsg(page_msg: count.Msg)
   CustNavigatedTo(route: Route)
 }
 
@@ -80,6 +83,10 @@ fn init_route(flags: Flags, route: Route) -> #(Page, Effect(Msg)) {
 
     route.NotFound -> {
       init_helper(flags, not_found.init, NotFoundPage, NotFoundMsg)
+    }
+
+    route.Count -> {
+      init_helper(flags, count.init, CountPage, CountMsg)
     }
   }
 }
@@ -139,6 +146,17 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       )
     }
 
+    route.Count, CountPage(page_model:), CountMsg(page_msg:) -> {
+      update_page_helper(
+        model,
+        page_model,
+        page_msg,
+        count.update,
+        CountPage,
+        CountMsg,
+      )
+    }
+
     _, _, _ -> {
       #(model, effect.none())
     }
@@ -173,6 +191,10 @@ fn view(model: Model) -> Element(Msg) {
 
     NotFoundPage(page_model:) -> {
       view_helper(page_model, not_found.view, NotFoundMsg)
+    }
+
+    CountPage(page_model:) -> {
+      view_helper(page_model, count.view, CountMsg)
     }
   }
 }

@@ -4,6 +4,7 @@ import modem
 pub type Route {
   Home
   Room
+  Count
   NotFound
 }
 
@@ -18,6 +19,7 @@ pub fn to_route(uri: Uri) -> Route {
   case uri.path_segments(uri.path) {
     [] | [""] -> Home
     ["room"] -> Room
+    ["count"] -> Count
     _ -> NotFound
   }
 }
@@ -27,5 +29,6 @@ pub fn to_str(route: Route) -> String {
     Home -> ""
     Room -> "/room"
     NotFound -> "/not_found"
+    Count -> "/count"
   }
 }
